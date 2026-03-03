@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A股复盘系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">📊</span>
+                <span class="logo-text">A股复盘系统</span>
+            </div>
+            <button class="create-btn" onclick="window.location.href='/create'">
+                <span>+</span>
+                <span>新建复盘</span>
+            </button>
+        </header>
+
+        <!-- 搜索栏 -->
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="搜索复盘（日期、关键词）...">
+            <button class="search-btn" onclick="searchReviews()">🔍</button>
+        </div>
+
+        <!-- 筛选器 -->
+        <div class="filters">
+            <select class="filter-select" id="sortSelect" onchange="loadReviews()">
+                <option value="date-desc">日期（最新）</option>
+                <option value="date-asc">日期（最早）</option>
+            </select>
+        </div>
+
+        <!-- 复盘列表 -->
+        <div class="review-list" id="reviewList">
+            <div class="empty-state">
+                <div class="empty-icon">📝</div>
+                <p>暂无复盘记录</p>
+                <button class="create-btn-empty" onclick="window.location.href='/create'">开始复盘</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/index.js"></script>
+</body>
+</html>

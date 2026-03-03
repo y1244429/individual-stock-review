@@ -1,0 +1,6 @@
+📊 A股复盘系统启动成功！
+📱 访问地址: http://localhost:5002
+ * Serving Flask app 'app'
+ * Debug mode: on
+Address already in use
+Port 5002 is in use by another program. Either identify and stop that program, or start the server with a different port.

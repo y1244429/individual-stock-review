@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新建复盘 - A股复盘系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script>
+        // 页面加载时立即执行
+        console.log('=== HTML开始加载 ===');
+        window.addEventListener('load', function() {
+            console.log('=== 页面完全加载 ===');
+            console.log('fetchMarketData函数存在:', typeof fetchMarketData !== 'undefined');
+            console.log('window.fetchMarketData存在:', typeof window.fetchMarketData !== 'undefined');
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <button class="back-btn" onclick="window.history.back()">
+                <span>←</span>
+                <span>返回</span>
+            </button>
+            <h1 class="page-title">新建复盘</h1>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="fetch-btn" id="fetchBtn" onclick="fetchMarketData()">📊 获取数据</button>
+                <button type="button" class="save-btn" id="saveBtn" onclick="document.getElementById('reviewForm').requestSubmit()">💾 保存</button>
+            </div>
+        </header>
+
+        <form id="reviewForm" class="review-form">
+            <!-- 复盘日期 -->
+            <div class="section">
+                <h2>📅 复盘日期</h2>
+                <div class="form-group">
+                    <label>选择日期</label>
+                    <input type="date" id="reviewDate" class="form-input" required>
+                </div>
+            </div>
+
+            <!-- 一、大盘环境 -->
+            <div class="section">
+                <h2>📈 一、大盘环境（宏观定调）</h2>
+                
+                <div class="subsection">
+                    <h3>指数走势</h3>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>沪指</label>
+                            <input type="text" name="sh_index" class="form-input" placeholder="涨跌幅、点位">
+                        </div>
+                        <div class="form-group">
+                            <label>深成指</label>
+                            <input type="text" name="sz_index" class="form-input" placeholder="涨跌幅、点位">
+                        </div>
+                        <div class="form-group">
+                            <label>创业板指</label>
+                            <input type="text" name="cyb_index" class="form-input" placeholder="涨跌幅、点位">
+                        </div>
+                        <div class="form-group">
+                            <label>科创50</label>
+                            <input type="text" name="kc50_index" class="form-input" placeholder="涨跌幅、点位">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>关键点位突破/跌破情况</label>
+                        <textarea name="key_levels" class="form-textarea" placeholder="描述关键点位的突破或跌破情况"></textarea>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>量能变化</h3>
+                    <div class="form-group">
+                        <label>两市成交额</label>
+                        <input type="text" name="turnover" class="form-input" placeholder="总成交额，是否放量/缩量">
+                    </div>
+                    <div class="form-group">
+                        <label>北向资金流向</label>
+                        <input type="text" name="north_funds" class="form-input" placeholder="净流入/流出金额">
+                    </div>
+                    <div class="form-group">
+                        <label>融资余额变化</label>
+                        <input type="text" name="margin_balance" class="form-input" placeholder="融资余额增减">
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>外围影响</h3>
+                    <div class="form-group">
+                        <label>隔夜美股</label>
+                        <input type="text" name="us_market" class="form-input" placeholder="美股走势">
+                    </div>
+                    <div class="form-group">
+                        <label>港股走势</label>
+                        <input type="text" name="hk_market" class="form-input" placeholder="港股表现">
+                    </div>
+                    <div class="form-group">
+                        <label>人民币汇率</label>
+                        <input type="text" name="exchange_rate" class="form-input" placeholder="汇率波动情况">
+                    </div>
+                    <div class="form-group">
+                        <label>A50期指夜盘</label>
+                        <input type="text" name="a50_futures" class="form-input" placeholder="A50期指表现">
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>政策消息</h3>
+                    <textarea name="policy_news" class="form-textarea" placeholder="收盘后发布的宏观政策、行业监管动态、重要会议通稿"></textarea>
+                </div>
+            </div>
+
+            <!-- 二、板块与题材 -->
+            <div class="section">
+                <h2>🎯 二、板块与题材（主线挖掘）</h2>
+                
+                <div class="subsection">
+                    <h3>领涨板块</h3>
+                    <textarea name="leading_sectors" class="form-textarea" placeholder="当日涨幅前5的板块，涨停家数最多的题材，是否有新热点诞生"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>板块持续性</h3>
+                    <textarea name="sector_continuity" class="form-textarea" placeholder="近期主线（如AI、机器人、新能源等）是加强还是分化退潮"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>涨停梯队</h3>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>连板高度</label>
+                            <input type="text" name="limit_height" class="form-input" placeholder="最高连板数">
+                        </div>
+                        <div class="form-group">
+                            <label>连板股数量</label>
+                            <input type="text" name="limit_count" class="form-input" placeholder="连板股总数">
+                        </div>
+                    </div>
+                    <textarea name="limit_distribution" class="form-textarea" placeholder="首板/二板/高标股的分布情况"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>板块轮动</h3>
+                    <textarea name="sector_rotation" class="form-textarea" placeholder="资金是从高位切低位，还是继续抱团？有无跷跷板效应"></textarea>
+                </div>
+            </div>
+
+            <!-- 三、市场情绪 -->
+            <div class="section">
+                <h2>😊 三、市场情绪（冷暖感知）</h2>
+                
+                <div class="subsection">
+                    <h3>涨跌家数比</h3>
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label>上涨家数</label>
+                            <input type="number" name="rise_count" class="form-input" placeholder="上涨">
+                        </div>
+                        <div class="form-group">
+                            <label>下跌家数</label>
+                            <input type="number" name="fall_count" class="form-input" placeholder="下跌">
+                        </div>
+                        <div class="form-group">
+                            <label>涨跌比</label>
+                            <input type="text" name="ratio" class="form-input" placeholder="涨跌比例">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>赚钱效应评估</label>
+                        <textarea name="money_effect" class="form-textarea" placeholder="反映市场整体赚钱效应"></textarea>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>涨停/跌停比</h3>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>涨停家数</label>
+                            <input type="number" name="limit_up_count" class="form-input" placeholder="涨停">
+                        </div>
+                        <div class="form-group">
+                            <label>跌停家数</label>
+                            <input type="number" name="limit_down_count" class="form-input" placeholder="跌停">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>特殊情况</label>
+                        <textarea name="special_cases" class="form-textarea" placeholder="炸板率、天地板/地天板情况"></textarea>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>连板晋级率</h3>
+                    <textarea name="promotion_rate" class="form-textarea" placeholder="昨日涨停股今日的表现（溢价率、连板成功率）"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>情绪周期</h3>
+                    <select name="sentiment_cycle" class="form-select">
+                        <option value="">选择周期阶段</option>
+                        <option value="启动">启动</option>
+                        <option value="发酵">发酵</option>
+                        <option value="高潮">高潮</option>
+                        <option value="退潮">退潮</option>
+                        <option value="冰点">冰点</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 四、资金流向 -->
+            <div class="section">
+                <h2>💰 四、资金流向（主力动向）</h2>
+                
+                <div class="subsection">
+                    <h3>主力资金</h3>
+                    <textarea name="main_funds" class="form-textarea" placeholder="大单净流入/流出板块，机构席位龙虎榜动向"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>游资动向</h3>
+                    <textarea name="hot_money" class="form-textarea" placeholder="知名游资（如章盟主、方新侠等）的买卖标的"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>北向资金</h3>
+                    <textarea name="north_flow" class="form-textarea" placeholder="沪股通、深股通净流入/流出前十个股"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>ETF流向</h3>
+                    <textarea name="etf_flow" class="form-textarea" placeholder="宽基ETF（沪深300、科创50等）的份额变化"></textarea>
+                </div>
+            </div>
+
+            <!-- 五、个股层面 -->
+            <div class="section">
+                <h2>📈 五、个股层面（精选标的）</h2>
+                
+                <div class="subsection">
+                    <h3>自选股池</h3>
+                    <textarea name="watchlist" class="form-textarea" placeholder="持仓股的走势、支撑位/压力位、量价配合情况"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>断板反包</h3>
+                    <textarea name="reversal" class="form-textarea" placeholder="昨日断板股今日是否反包，判断情绪修复力度"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>趋势股</h3>
+                    <textarea name="trend_stocks" class="form-textarea" placeholder="5日/10日均线上的强势股，是否有破位风险"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>公告地雷</h3>
+                    <textarea name="bad_news" class="form-textarea" placeholder="业绩暴雷、减持、监管函等风险事件"></textarea>
+                </div>
+            </div>
+
+            <!-- 六、次日策略 -->
+            <div class="section">
+                <h2>🎲 六、次日策略（交易计划）</h2>
+                
+                <div class="subsection">
+                    <h3>开仓方向</h3>
+                    <textarea name="open_direction" class="form-textarea" placeholder="哪个板块有延续性？哪些个股有买点？"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>持仓处理</h3>
+                    <textarea name="position_handling" class="form-textarea" placeholder="止盈/止损位设置，是否做T？"></textarea>
+                </div>
+
+                <div class="subsection">
+                    <h3>风险防控</h3>
+                    <textarea name="risk_control" class="form-textarea" placeholder="大盘若出现何种信号需要减仓/空仓？"></textarea>
+                </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <div class="actions">
+                <button type="button" class="btn-secondary" onclick="window.history.back()">取消</button>
+                <button type="submit" class="btn-primary">保存复盘</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/static/js/create.js"></script>
+</body>
+</html>

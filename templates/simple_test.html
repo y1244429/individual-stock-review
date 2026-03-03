@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API直接测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        button { background: #667eea; color: white; border: none; padding: 20px 40px; border-radius: 8px; font-size: 18px; cursor: pointer; margin: 20px 0; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        #result { margin-top: 20px; padding: 20px; background: #f5f5f5; border-radius: 8px; white-space: pre-wrap; word-break: break-all; font-size: 14px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>API直接测试</h1>
+    <div id="statusArea"></div>
+    <button id="testBtn" onclick="testFetch()">📊 获取数据</button>
+    <div id="result">等待测试...</div>
+
+    <script>
+        const statusArea = document.getElementById('statusArea');
+        const resultDiv = document.getElementById('result');
+        const testBtn = document.getElementById('testBtn');
+        
+        function addStatus(message, type) {
+            const div = document.createElement('div');
+            div.className = 'status ' + type;
+            div.textContent = message;
+            statusArea.appendChild(div);
+            console.log(message);
+        }
+        
+        async function testFetch() {
+            testBtn.disabled = true;
+            testBtn.textContent = '正在测试...';
+            statusArea.innerHTML = '';
+            resultDiv.textContent = '开始测试...';
+            
+            addStatus('开始测试API', 'info');
+            
+            try {
+                addStatus('发送请求到 /api/fetch-market-data', 'info');
+                resultDiv.textContent = '正在发送请求...';
+                
+                const startTime = Date.now();
+                const response = await fetch('/api/fetch-market-data');
+                const elapsed = Date.now() - startTime;
+                
+                addStatus(`收到响应 (${elapsed}ms)`, 'info');
+                addStatus(`状态码: ${response.status}`, 'info');
+                
+                if (response.status === 200) {
+                    addStatus('响应成功', 'success');
+                    const result = await response.json();
+                    addStatus('解析JSON成功', 'success');
+                    
+                    if (result.success) {
+                        addStatus('✅ 数据获取成功！', 'success');
+                        resultDiv.textContent = JSON.stringify(result, null, 2);
+                        
+                        if (result.data) {
+                            const data = result.data;
+                            let summary = '\n\n数据摘要:\n';
+                            summary += `数据来源: ${data.data_source || '未知'}\n`;
+                            summary += `获取时间: ${data.timestamp}\n`;
+                            
+                            if (data.index_data) {
+                                summary += '\n指数数据:\n';
+                                for (let key in data.index_data) {
+                                    const idx = data.index_data[key];
+                                    summary += `  ${idx.name}: ${idx.current} (${idx.change_pct}%)\n`;
+                                }
+                            }
+                            
+                            if (data.market_broad) {
+                                const mb = data.market_broad;
+                                summary += '\n市场广度:\n';
+                                summary += `  上涨: ${mb.rise_count}, 下跌: ${mb.fall_count}\n`;
+                                summary += `  涨停: ${mb.limit_up_count}, 跌停: ${mb.limit_down_count}\n`;
+                            }
+                            
+                            addStatus(summary, 'info');
+                        }
+                    } else {
+                        addStatus('❌ 数据获取失败', 'error');
+                        addStatus(`错误信息: ${result.message}`, 'error');
+                        resultDiv.textContent = JSON.stringify(result, null, 2);
+                    }
+                } else {
+                    addStatus(`❌ HTTP错误: ${response.status}`, 'error');
+                    const text = await response.text();
+                    addStatus(`响应内容: ${text}`, 'error');
+                    resultDiv.textContent = `HTTP ${response.status}\n\n${text}`;
+                }
+            } catch (error) {
+                addStatus('❌ 请求失败', 'error');
+                addStatus(`错误: ${error.message}`, 'error');
+                resultDiv.textContent = `错误: ${error.message}\n\n${error.stack}`;
+            } finally {
+                testBtn.disabled = false;
+                testBtn.textContent = '📊 获取数据';
+                addStatus('测试完成', 'info');
+            }
+        }
+    </script>
+</body>
+</html>
